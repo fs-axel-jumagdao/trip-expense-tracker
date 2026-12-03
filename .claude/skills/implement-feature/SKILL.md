@@ -36,7 +36,7 @@ Never edit either file to pass this check.
 Every task earlier in the same plan (lower `k`) must be finished. An earlier task counts as finished when both checks below pass:
 
 - **Files exist.** Every file the earlier task lists in the plan exists. A migration file matches by its name, ignoring the timestamp. Check with Glob.
-- **Unit tests named.** For each AC the earlier task maps to a unit test in the plan's Test plan, a test whose name contains that AC ID (`F<N>.AC<k>`) exists under `tests/` or in the client test folder. Check with Grep on the test names. ACs the plan lists for code review are exempt.
+- **Unit tests named.** For each AC the earlier task maps to a unit test in the plan's Test plan, a test name must carry that AC ID under `tests/` or in the client test folder. C# method names cannot contain a dot, so accept either form: `F<N>.AC<k>` or `F<N>_AC<k>`, and in both cases the ID must not be followed by another digit (so `F1.AC1` does not match `F1.AC12`). Check with Grep on the test names, for example with the pattern `F<N>[._]AC<k>(?!\d)`. ACs the plan lists for code review are exempt.
 
 A migration task counts as finished only when the user has confirmed in this run or an earlier one that they reviewed and approved the migration. The skill never treats a migration as finished on its own.
 

@@ -1,4 +1,5 @@
-// Placeholder shell. Screens and routes arrive with the feature tasks.
+import { AppRoutes } from "./routes/AppRoutes";
+
 export default function App() {
-  return <h1>Trip Expense Tracker</h1>
+  return <AppRoutes />
 }

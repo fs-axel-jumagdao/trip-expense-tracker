@@ -2,6 +2,11 @@ using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
+using TripExpenseTracker.Api.Common.Auth;
+using TripExpenseTracker.Api.Features.Auth.Login;
+using TripExpenseTracker.Api.Features.Auth.Logout;
+using TripExpenseTracker.Api.Features.Auth.Register;
+using TripExpenseTracker.Api.Infrastructure;
 using TripExpenseTracker.Api.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,6 +25,15 @@ builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// Password hashing for registration and login (F1.T4).
+builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
+builder.Services.AddScoped<SessionTokenIssuer>();
+
+// Session expiry and the guard for trip requests (F1.T8, F1.T9). Trip endpoints attach SessionGuardFilter in F2 to F6.
+builder.Services.AddSingleton<IClock, SystemClock>();
+builder.Services.AddScoped<SessionExpiryRule>();
+builder.Services.AddScoped<SessionGuardFilter>();
+
 // Centralized error handling: no stack traces reach the client.
 builder.Services.AddProblemDetails();
 
@@ -29,6 +43,10 @@ app.UseExceptionHandler();
 app.UseSerilogRequestLogging();
 
 app.UseHttpsRedirection();
+
+RegisterEndpoint.Map(app);
+LoginEndpoint.Map(app);
+LogoutEndpoint.Map(app);
 
 app.Run();
 
