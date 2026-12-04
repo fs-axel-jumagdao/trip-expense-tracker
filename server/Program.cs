@@ -6,6 +6,8 @@ using TripExpenseTracker.Api.Common.Auth;
 using TripExpenseTracker.Api.Features.Auth.Login;
 using TripExpenseTracker.Api.Features.Auth.Logout;
 using TripExpenseTracker.Api.Features.Auth.Register;
+using TripExpenseTracker.Api.Features.Trips;
+using TripExpenseTracker.Api.Features.Trips.TripDeletion;
 using TripExpenseTracker.Api.Infrastructure;
 using TripExpenseTracker.Api.Persistence;
 
@@ -34,6 +36,9 @@ builder.Services.AddSingleton<IClock, SystemClock>();
 builder.Services.AddScoped<SessionExpiryRule>();
 builder.Services.AddScoped<SessionGuardFilter>();
 
+// Trip deletion runs every registered ITripChildDeleter (none until F3 to F6). F2.AC7.
+builder.Services.AddScoped<ITripDeletionService, TripDeletionService>();
+
 // Centralized error handling: no stack traces reach the client.
 builder.Services.AddProblemDetails();
 
@@ -47,6 +52,7 @@ app.UseHttpsRedirection();
 RegisterEndpoint.Map(app);
 LoginEndpoint.Map(app);
 LogoutEndpoint.Map(app);
+TripEndpoints.Map(app);
 
 app.Run();
 

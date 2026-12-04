@@ -2,9 +2,11 @@ import { useLocation, useNavigate, Route, Routes } from "react-router-dom";
 import { LoginForm } from "../features/auth/components/LoginForm";
 import { LogoutButton } from "../features/auth/components/LogoutButton";
 import { RegisterForm } from "../features/auth/components/RegisterForm";
+import { NewTripForm } from "../features/trips/components/NewTripForm";
+import { TripList } from "../features/trips/components/TripList";
+import { TripPage } from "../features/trips/components/TripPage";
 import { RequireAuth } from "./RequireAuth";
 
-// Placeholder until F2 builds the trip list.
 const TRIP_LIST_PATH = "/trips";
 
 // Only a path inside this app is accepted as a return destination.
@@ -48,8 +50,21 @@ function TripListPage() {
 
   return (
     <main>
-      <h1>Trips</h1>
+      <TripList />
       <LogoutButton onDone={() => navigate("/login", { replace: true })} />
+    </main>
+  );
+}
+
+function NewTripPage() {
+  const navigate = useNavigate();
+
+  return (
+    <main>
+      <h1>New trip</h1>
+      <NewTripForm
+        onSuccess={(trip) => navigate(`/trips/${trip.id}`, { replace: true })}
+      />
     </main>
   );
 }
@@ -62,6 +77,8 @@ export function AppRoutes() {
       <Route path="/register" element={<RegisterPage />} />
       <Route element={<RequireAuth />}>
         <Route path={TRIP_LIST_PATH} element={<TripListPage />} />
+        <Route path="/trips/new" element={<NewTripPage />} />
+        <Route path="/trips/:tripId" element={<TripPage />} />
       </Route>
     </Routes>
   );

@@ -40,7 +40,7 @@ public sealed class SessionGuardFilterTests
         return httpContext;
     }
 
-    private static async Task SeedSessionAsync(AppDbContext dbContext, string token, DateTimeOffset expiresAt)
+    private static async Task<Guid> SeedSessionAsync(AppDbContext dbContext, string token, DateTimeOffset expiresAt)
     {
         var userId = Guid.NewGuid();
         dbContext.Sessions.Add(new Session
@@ -53,6 +53,7 @@ public sealed class SessionGuardFilterTests
             CreatedBy = userId.ToString(),
         });
         await dbContext.SaveChangesAsync();
+        return userId;
     }
 
     // Runs the filter with a "next" delegate that records whether the trip handler was reached.
@@ -143,6 +144,20 @@ public sealed class SessionGuardFilterTests
 
         Assert.True(handlerCalled);
         Assert.Equal(HandlerResult, result);
+    }
+
+    // F1.AC9 (supports F2.AC1: the trip handler needs to know who is asking)
+    [Fact]
+    public async Task F1_AC9_ValidSessionRecordsTheCurrentUserForTheHandler()
+    {
+        await using var dbContext = CreateDbContext();
+        var userId = await SeedSessionAsync(dbContext, "valid-token", Now.AddDays(1));
+        var filter = CreateFilter(dbContext);
+        var httpContext = CreateHttpContext("valid-token");
+
+        await RunFilterAsync(filter, httpContext);
+
+        Assert.Equal(userId, httpContext.Items[SessionGuardFilter.CurrentUserIdItemKey]);
     }
 
     private sealed class FakeClock : IClock
