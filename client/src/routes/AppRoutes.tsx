@@ -1,4 +1,5 @@
-import { useLocation, useNavigate, Route, Routes } from "react-router-dom";
+import { Outlet, useLocation, useNavigate, Route, Routes } from "react-router-dom";
+import "../App.css";
 import { LoginForm } from "../features/auth/components/LoginForm";
 import { LogoutButton } from "../features/auth/components/LogoutButton";
 import { RegisterForm } from "../features/auth/components/RegisterForm";
@@ -27,7 +28,7 @@ export function LoginPage() {
   const returnPath = readReturnPath(state) ?? TRIP_LIST_PATH;
 
   return (
-    <main>
+    <main className="auth-page">
       <h1>Log in</h1>
       <LoginForm onSuccess={() => navigate(returnPath, { replace: true })} />
     </main>
@@ -38,20 +39,32 @@ function RegisterPage() {
   const navigate = useNavigate();
 
   return (
-    <main>
+    <main className="auth-page">
       <h1>Register</h1>
       <RegisterForm onSuccess={() => navigate(TRIP_LIST_PATH, { replace: true })} />
     </main>
   );
 }
 
-function TripListPage() {
+// Top bar for the signed-in pages. It holds the Log out button, so no page renders its own.
+function AppShell() {
   const navigate = useNavigate();
 
   return (
-    <main>
+    <>
+      <header className="app-shell">
+        <span className="app-name">Trip Expense Tracker</span>
+        <LogoutButton onDone={() => navigate("/login", { replace: true })} />
+      </header>
+      <Outlet />
+    </>
+  );
+}
+
+function TripListPage() {
+  return (
+    <main className="page">
       <TripList />
-      <LogoutButton onDone={() => navigate("/login", { replace: true })} />
     </main>
   );
 }
@@ -60,7 +73,7 @@ function NewTripPage() {
   const navigate = useNavigate();
 
   return (
-    <main>
+    <main className="page">
       <h1>New trip</h1>
       <NewTripForm
         onSuccess={(trip) => navigate(`/trips/${trip.id}`, { replace: true })}
@@ -76,9 +89,11 @@ export function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route element={<RequireAuth />}>
-        <Route path={TRIP_LIST_PATH} element={<TripListPage />} />
-        <Route path="/trips/new" element={<NewTripPage />} />
-        <Route path="/trips/:tripId" element={<TripPage />} />
+        <Route element={<AppShell />}>
+          <Route path={TRIP_LIST_PATH} element={<TripListPage />} />
+          <Route path="/trips/new" element={<NewTripPage />} />
+          <Route path="/trips/:tripId" element={<TripPage />} />
+        </Route>
       </Route>
     </Routes>
   );

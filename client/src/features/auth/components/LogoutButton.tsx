@@ -13,7 +13,12 @@ export function LogoutButton({ onDone }: LogoutButtonProps) {
   });
 
   return (
-    <button type="button" onClick={() => mutation.mutate()} disabled={mutation.isPending}>
+    <button
+      type="button"
+      className="btn btn-quiet"
+      onClick={() => mutation.mutate()}
+      disabled={mutation.isPending}
+    >
       Log out
     </button>
   );

@@ -1,111 +1,108 @@
+/* Design tokens. The light values are the default; the dark set follows the system preference. */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --color-bg: #fbf7f0;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f5efe4;
+  --color-text: #1f2a2e;
+  --color-text-heading: #14302f;
+  --color-text-muted: #5a6468;
+  --color-border: #e6dccb;
+  --color-input-border: #8b8f86;
+  --color-primary: #0f766e;
+  --color-primary-hover: #0b5f58;
+  --color-on-primary: #ffffff;
+  --color-link: #0f766e;
+  --color-danger: #c2410c;
+  --color-danger-hover: #9a3412;
+  --color-on-danger: #ffffff;
+  --color-danger-bg: #fff1e8;
+  --color-focus: #0f766e;
+  --color-backdrop: rgba(20, 28, 30, 0.45);
+  --gradient-auth: linear-gradient(160deg, #d5f2ee 0%, #fbf7f0 55%, #fbe3cf 100%);
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --shadow-card: 0 1px 2px rgba(31, 42, 46, 0.06), 0 6px 18px rgba(31, 42, 46, 0.08);
+  --shadow-dialog: 0 12px 36px rgba(20, 28, 30, 0.25);
+  --radius-card: 12px;
+  --radius-control: 8px;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
   color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+    --color-bg: #111b1d;
+    --color-surface: #1a2729;
+    --color-surface-muted: #213133;
+    --color-text: #e4eeec;
+    --color-text-heading: #f2f8f7;
+    --color-text-muted: #a9bab7;
+    --color-border: #2c3e41;
+    --color-input-border: #7d8f8c;
+    --color-primary: #2a9d8f;
+    --color-primary-hover: #35b0a1;
+    --color-on-primary: #04211f;
+    --color-link: #5eead4;
+    --color-danger: #fb923c;
+    --color-danger-hover: #fdba74;
+    --color-on-danger: #3b1305;
+    --color-danger-bg: #3a1f14;
+    --color-focus: #5eead4;
+    --color-backdrop: rgba(0, 0, 0, 0.6);
+    --gradient-auth: linear-gradient(160deg, #123a38 0%, #111b1d 55%, #3a2216 100%);
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.35);
+    --shadow-dialog: 0 12px 36px rgba(0, 0, 0, 0.5);
   }
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100svh;
 }
 
 h1,
 h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+  margin: 0 0 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-text-heading);
 }
 
 h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+  font-size: 1.75rem;
 }
+
 h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
+  font-size: 1.25rem;
 }
+
 p {
   margin: 0;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }

@@ -63,10 +63,10 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
   };
 
   return (
-    <form noValidate onSubmit={form.handleSubmit(submit)}>
-      {errors.root && <p role="alert">{errors.root.message}</p>}
+    <form className="form auth-card" noValidate onSubmit={form.handleSubmit(submit)}>
+      {errors.root && <p className="alert" role="alert">{errors.root.message}</p>}
 
-      <div>
+      <div className="field">
         <label htmlFor="login-email">Email</label>
         <input
           id="login-email"
@@ -76,10 +76,12 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           aria-describedby={errors.email ? "login-email-error" : undefined}
           {...form.register("email")}
         />
-        {errors.email && <p id="login-email-error">{errors.email.message}</p>}
+        {errors.email && (
+          <p id="login-email-error" className="field-error">{errors.email.message}</p>
+        )}
       </div>
 
-      <div>
+      <div className="field">
         <label htmlFor="login-password">Password</label>
         <input
           id="login-password"
@@ -90,11 +92,11 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           {...form.register("password")}
         />
         {errors.password && (
-          <p id="login-password-error">{errors.password.message}</p>
+          <p id="login-password-error" className="field-error">{errors.password.message}</p>
         )}
       </div>
 
-      <button type="submit" disabled={isPending}>
+      <button type="submit" className="btn btn-primary btn-block" disabled={isPending}>
         {isPending ? "Logging in…" : "Log in"}
       </button>
     </form>

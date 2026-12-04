@@ -66,10 +66,10 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
   };
 
   return (
-    <form noValidate onSubmit={form.handleSubmit(submit)}>
-      {errors.root && <p role="alert">{errors.root.message}</p>}
+    <form className="form auth-card" noValidate onSubmit={form.handleSubmit(submit)}>
+      {errors.root && <p className="alert" role="alert">{errors.root.message}</p>}
 
-      <div>
+      <div className="field">
         <label htmlFor="register-email">Email</label>
         <input
           id="register-email"
@@ -80,11 +80,11 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
           {...form.register("email")}
         />
         {errors.email && (
-          <p id="register-email-error">{errors.email.message}</p>
+          <p id="register-email-error" className="field-error">{errors.email.message}</p>
         )}
       </div>
 
-      <div>
+      <div className="field">
         <label htmlFor="register-password">Password</label>
         <input
           id="register-password"
@@ -97,11 +97,11 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
           {...form.register("password")}
         />
         {errors.password && (
-          <p id="register-password-error">{errors.password.message}</p>
+          <p id="register-password-error" className="field-error">{errors.password.message}</p>
         )}
       </div>
 
-      <div>
+      <div className="field">
         <label htmlFor="register-confirm-password">Confirm password</label>
         <input
           id="register-confirm-password"
@@ -114,13 +114,13 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
           {...form.register("confirmPassword")}
         />
         {errors.confirmPassword && (
-          <p id="register-confirm-password-error">
+          <p id="register-confirm-password-error" className="field-error">
             {errors.confirmPassword.message}
           </p>
         )}
       </div>
 
-      <button type="submit" disabled={isPending}>
+      <button type="submit" className="btn btn-primary btn-block" disabled={isPending}>
         {isPending ? "Creating account…" : "Create account"}
       </button>
     </form>

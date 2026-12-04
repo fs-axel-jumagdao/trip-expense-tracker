@@ -60,12 +60,12 @@ export function TripList() {
   if (tripsQuery.isPending) {
     content = <p>Loading your trips…</p>;
   } else if (tripsQuery.isError) {
-    content = <p role="alert">{tripMessages.server_error}</p>;
+    content = <p className="alert" role="alert">{tripMessages.server_error}</p>;
   } else if (tripsQuery.data.length === 0) {
-    content = <p>{tripMessages.list_empty}</p>;
+    content = <p className="empty-state">{tripMessages.list_empty}</p>;
   } else {
     content = (
-      <ul aria-label="Your trips">
+      <ul className="trip-list" aria-label="Your trips">
         {tripsQuery.data.map((trip) => (
           <li key={trip.id}>
             <Link to={`/trips/${trip.id}`} aria-label={`Open ${trip.name}`}>
@@ -73,6 +73,7 @@ export function TripList() {
             </Link>{" "}
             <button
               type="button"
+              className="btn btn-quiet"
               aria-label={`Delete ${trip.name}`}
               onClick={(event) =>
                 setPendingDelete({ trip, trigger: event.currentTarget })
@@ -88,11 +89,15 @@ export function TripList() {
 
   return (
     <div>
-      <h1 ref={headingRef} tabIndex={-1}>
-        Trips
-      </h1>
-      <Link to="/trips/new">New trip</Link>
-      {notice && <p role="alert">{notice}</p>}
+      <div className="page-header">
+        <h1 ref={headingRef} tabIndex={-1}>
+          Trips
+        </h1>
+        <Link to="/trips/new" className="btn btn-primary">
+          New trip
+        </Link>
+      </div>
+      {notice && <p className="alert" role="alert">{notice}</p>}
       {content}
       {pendingDelete && (
         <DeleteTripDialog

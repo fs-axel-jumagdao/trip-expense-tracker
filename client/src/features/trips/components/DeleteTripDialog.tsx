@@ -73,29 +73,35 @@ export function DeleteTripDialog({
   };
 
   return (
-    <div
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="delete-trip-title"
-      aria-describedby="delete-trip-body"
-      onKeyDown={handleKeyDown}
-    >
-      <h2 id="delete-trip-title">Delete this trip?</h2>
-      <p id="delete-trip-body">
-        {`${trip.name} and everything in it will be removed: its people, expenses and payments. This can't be undone.`}
-      </p>
-      {mutation.isError && <p role="alert">{tripMessages.server_error}</p>}
-      <button
-        type="button"
-        onClick={() => void confirmDelete()}
-        disabled={mutation.isPending}
+    <div className="dialog-backdrop">
+      <div
+        ref={dialogRef}
+        className="dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="delete-trip-title"
+        aria-describedby="delete-trip-body"
+        onKeyDown={handleKeyDown}
       >
-        Delete trip
-      </button>
-      <button type="button" ref={cancelRef} onClick={onCancel}>
-        Cancel
-      </button>
+        <h2 id="delete-trip-title">Delete this trip?</h2>
+        <p id="delete-trip-body">
+          {`${trip.name} and everything in it will be removed: its people, expenses and payments. This can't be undone.`}
+        </p>
+        {mutation.isError && (
+          <p className="alert" role="alert">{tripMessages.server_error}</p>
+        )}
+        <button
+          type="button"
+          className="btn btn-danger"
+          onClick={() => void confirmDelete()}
+          disabled={mutation.isPending}
+        >
+          Delete trip
+        </button>
+        <button type="button" className="btn btn-quiet" ref={cancelRef} onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
     </div>
   );
 }

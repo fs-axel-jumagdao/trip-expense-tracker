@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useRedirectOnUnauthorized } from "../../../routes/redirectOnUnauthorized";
 import { getTrip, isNotFoundError, isUnauthorizedError } from "../api/tripsApi";
 import { tripMessages } from "../schemas/tripSchemas";
@@ -26,7 +26,7 @@ export function TripPage() {
   }, [loadError, redirectOnUnauthorized]);
 
   if (tripQuery.isPending) {
-    return <main>Loading…</main>;
+    return <main className="page">Loading…</main>;
   }
 
   if (tripQuery.isError) {
@@ -38,14 +38,17 @@ export function TripPage() {
       ? tripMessages.trip_not_found
       : tripMessages.server_error;
     return (
-      <main>
-        <p role="alert">{message}</p>
+      <main className="page">
+        <p className="alert" role="alert">{message}</p>
       </main>
     );
   }
 
   return (
-    <main>
+    <main className="page trip-page">
+      <Link to="/trips" className="back-link">
+        Back to trips
+      </Link>
       <h1>{tripQuery.data.name}</h1>
     </main>
   );

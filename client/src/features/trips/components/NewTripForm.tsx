@@ -64,10 +64,10 @@ export function NewTripForm({ onSuccess }: NewTripFormProps) {
   };
 
   return (
-    <form noValidate onSubmit={form.handleSubmit(submit)}>
-      {errors.root && <p role="alert">{errors.root.message}</p>}
+    <form className="form card" noValidate onSubmit={form.handleSubmit(submit)}>
+      {errors.root && <p className="alert" role="alert">{errors.root.message}</p>}
 
-      <div>
+      <div className="field">
         <label htmlFor="trip-name">Trip name</label>
         <input
           id="trip-name"
@@ -77,10 +77,12 @@ export function NewTripForm({ onSuccess }: NewTripFormProps) {
           aria-describedby={errors.name ? "trip-name-error" : undefined}
           {...form.register("name")}
         />
-        {errors.name && <p id="trip-name-error">{errors.name.message}</p>}
+        {errors.name && (
+          <p id="trip-name-error" className="field-error">{errors.name.message}</p>
+        )}
       </div>
 
-      <button type="submit" disabled={isPending}>
+      <button type="submit" className="btn btn-primary btn-block" disabled={isPending}>
         {isPending ? "Creating trip…" : "Create trip"}
       </button>
     </form>
