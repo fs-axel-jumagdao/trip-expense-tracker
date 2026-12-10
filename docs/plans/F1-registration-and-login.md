@@ -1,6 +1,6 @@
 # F1 — Registration and login: implementation plan
 
-_Status: Approved · Last updated: 2026-11-24 · Spec: docs/specs/features/F1-registration-and-login.md (Approved 2026-11-24) · Standards: docs/rules/, CLAUDE.md_
+_Status: Approved · Last updated: 2026-11-25 · Spec: docs/specs/features/F1-registration-and-login.md (Approved 2026-11-24) · Standards: docs/rules/, CLAUDE.md_
 
 ## Validation record
 | Check | Result |
@@ -20,7 +20,7 @@ Registration, login and logout, with hashed passwords, a 7-day session that logo
 | docs/rules/project-rules.md | Unit tests only; no integration or end-to-end tests | Complies. Database uniqueness, the logout cascade in storage and the full redirect flow are listed for code review, as the rules allow. |
 | docs/rules/project-rules.md | Test names carry the full AC ID | Complies. C# tests use `F1_AC2_...` as the method name and a `// F1.AC2` comment. Vitest tests use `it("F1.AC2 ...")`. |
 | docs/rules/project-rules.md | Money as whole cents | Not applicable to F1 (no money). |
-| docs/rules/project-rules.md | Multi-record writes in one transaction | Applies to logout only if it touches more than one row. Logout deletes all of one user's sessions in one statement, inside a transaction. |
+| docs/rules/project-rules.md | Multi-record writes in one transaction | Applies to logout only if it touches more than one row. Logout loads all of one user's sessions, removes them and calls SaveChanges once. SQL Server runs that save as one transaction, so the delete is atomic. It is not a single DELETE statement, because the EF Core InMemory test provider cannot run ExecuteDelete. Code review on a real database confirms every row is removed (F1.AC7). |
 | docs/rules/project-rules.md | Times stored in UTC | Complies. Session expiry and `created_at` are UTC `DateTimeOffset`. |
 | docs/rules/project-rules.md | Passwords hashed; no secrets; no plain text in logs | Complies. Passwords use ASP.NET Core's `PasswordHasher<T>`. The log writer is never passed a password, token or email in a field that could be logged in full. |
 | docs/rules/project-rules.md | Logger only; no print or console | Complies. `ILogger<T>` with structured messages only. |
@@ -73,7 +73,7 @@ Existing code to reuse: none. The repo has no application code yet, so these pat
 |---|---|---|---|---|
 | Task | Title | Files | ACs covered | Done when |
 |---|---|---|---|---|
-| F1.T1 | Users and Sessions entity configuration | server/Persistence/Configurations/UserConfiguration.cs, server/Persistence/Configurations/SessionConfiguration.cs, server/Persistence/AppDbContext.cs | F1.AC4, F1.AC5, F1.AC7 (storage) | Both configurations compile and `dotnet build` passes. |
+| F1.T1 | Users and Sessions entity configuration | server/Persistence/Entities/User.cs, server/Persistence/Entities/Session.cs, server/Persistence/Configurations/UserConfiguration.cs, server/Persistence/Configurations/SessionConfiguration.cs, server/Persistence/AppDbContext.cs | F1.AC4, F1.AC5, F1.AC7 (storage) | Both configurations compile and `dotnet build` passes. |
 | F1.T2 | Migration | server/Persistence/Migrations/<timestamp>_AddUsersAndSessions.cs | F1.AC4 (storage) | Migration applies to an empty database. Needs approval (migration). |
 | F1.T3 | Email normaliser and password rule | server/Features/Auth/Register/EmailNormaliser.cs, server/Features/Auth/Register/RegisterValidator.cs, tests/Application.Tests/Auth/EmailNormaliserTests.cs, tests/Application.Tests/Auth/RegisterValidatorTests.cs | F1.AC2, F1.AC3, F1.AC12 | `dotnet test --filter "FullyQualifiedName~F1_AC2|F1_AC3|F1_AC12"` passes. |
 | F1.T4 | Password hashing | server/Infrastructure/PasswordHasherService.cs, server/Infrastructure/IPasswordHasherService.cs, tests/Application.Tests/Auth/PasswordHasherTests.cs | F1.AC5 | Hash tests pass. |
@@ -115,7 +115,7 @@ Unit tests only. Test names include the AC ID.
 ## Needs a person's approval
 - **Authentication or sessions:** the session design in Approach (F1.T5, F1.T6). This is a deliberate departure from CLAUDE.md's JWT settings.
 - **Secrets or environment files:** any session key or cookie-signing key is set through environment variables. Nothing is committed.
-- **Database migrations:** the Users and Sessions migration (F1.T1).
+- **Database migrations:** the Users and Sessions migration (F1.T2).
 
 ## Risks and conflicts
 - **Conflict: session design vs CLAUDE.md. Resolved 2026-11-24.** CLAUDE.md lists `Jwt__Key`, `Jwt__Issuer` and `Jwt__Audience`. A JWT cannot be revoked on logout (F1.R9) without storing revoked tokens, which makes it stateful anyway. The user chose server-side sessions. CLAUDE.md now has a note saying the JWT settings are not used for login.
@@ -131,3 +131,19 @@ None. Copy and rules are settled in the spec.
 - 2026-11-24: Audit fields → All four on every entity (user decision).
 - 2026-11-24: Loading labels with "…" → Finished copy, not placeholders (user decision).
 - 2026-11-24: Plan approved by the user, including its migrations.
+- 2026-11-25: Entity class files (User.cs, Session.cs) added to F1.T1, which the plan had not named. Plan returned to Draft for re-approval.
+- 2026-11-25: Re-approved by the user.
+- 2026-11-25: Session foreign key to Users with cascade delete (user decision). Migration AddUsersAndSessions generated for review (F1.T2); not yet confirmed.
+- 2026-11-25: Audit fields CreatedBy and UpdatedBy are text (nvarchar(36)) holding the creating user's Id, not a Guid column (user decision). Migration regenerated accordingly; the earlier Guid version was never approved and was removed from the repo.
+- 2026-11-25: Audit field length changed to 320 (nvarchar(320)), the same as Email. Migration AddUsersAndSessions (20261125080242) approved by the user, which completes F1.T2.
+- 2026-12-01: Handler tests use the EF Core InMemory provider (user decision). "Mocked repository" in this plan means an in-memory fake of AppDbContext, since CLAUDE.md forbids a repository layer. Unique indexes and foreign keys stay code-review items.
+- 2026-12-01: Tuning run F1.T3: Partial. 22 tool uses, 82 s, about 37k tokens. Build 0 errors; 7 of 7 tests pass (6 for F1.AC2/AC3/AC12). Partial because F1.AC2's "no account created", F1.AC3's storage and F1.AC12's login lookup belong to F1.T5 and F1.T6. Design deviation: RegisterValidator validates a raw password string, not a RegisterCommand. User decided to keep the string validator; F1.T5's RegisterCommand attaches it with SetValidator.
+- 2026-12-01: Tuning run F1.T4: Done. 20 tool uses, about 50 s, about 36k tokens (the agent's own estimate of 14 calls was low). Build 0 errors; 4 of 4 F1.AC5 tests pass; 11 of 11 in the suite.
+- 2026-12-01: Tuning run F1.T5: Done against its done-when, with gaps. 30 tool uses, about 149 s, about 78k tokens. Build 0 errors; full suite 18 of 18 pass; 11 of 11 for F1.AC1, AC4, AC5. Gaps not in the task's file list: Program.cs does not register IPasswordHasherService or map the register endpoint; registration does not create a session (F1.R7). Also open: unique-index race maps to a 500, not email_taken; no unit tests for the command validator's email_required, email_invalid, confirm_required and confirm_mismatch rules.
+- 2026-12-01: Wiring follow-up (user approved): Program.cs now registers IPasswordHasherService and maps RegisterEndpoint. Build 0 errors; 18 of 18 tests pass.
+- 2026-12-01: Session follow-up (user approved, F1.R7 and F1.AC1): registration creates a server-side session. Added outside the task table as F1.T5a, so the plan needs re-approval after review. Files: server/Common/Auth/SessionTokenIssuer.cs (new), server/Features/Auth/Register/RegisterHandler.cs and RegisterEndpoint.cs (changed), tests/Application.Tests/Auth/RegisterSessionTests.cs (new). Token: random, stored as SHA-256 hash, expires 7 days after registration, sent as an HttpOnly cookie.
+- 2026-12-01: Session follow-up result. The agent (F1.T5a) was Partial: the token could not reach the endpoint without changing files outside its list. User decided: the handler returns a RegisterResult record (response plus token) and the endpoint sets the cookie; SessionTokenIssuer is registered in Program.cs. Added RegisterResult.cs; RegisterCommand, RegisterHandler, RegisterEndpoint and the handler tests were changed to match. Build 0 errors; full suite 25 of 25 pass; F1_R8 2 of 2; F1_AC1 8 of 8. Agent tool uses: about 20 (first run); the follow-up edits were made in the main session. Still to review: SessionTokenIssuer is authentication code and needs a person's read before merge.
+- 2026-12-01: Race fix: a unique-index violation (SQL error 2601 or 2627) on save is reported as email_taken; other database errors still surface. Tests: F1_AC4 duplicate-key classification (3 cases). Validator tests added (RegisterCommandValidatorTests.cs): the States & errors rules have no AC of their own, so they are named by error code, and one valid-input test carries F1.AC1. Full suite 35 of 35 pass.
+- 2026-12-01: maxTurns decision after F1.T5: keep 30. Runs: T3 22, T4 20, T5 30 tool uses, all finished; no run stopped at the limit, and none finished under 15. No change to developer.md.
+- 2026-12-01: F1 plan re-approved by the user with the F1.T5a session follow-up.
+- 2026-12-02: Logout delete wording (user decision). The standards row now describes load, remove and one SaveChanges, which is atomic on SQL Server, instead of "one statement". Reason: the InMemory provider cannot run ExecuteDelete. Real-database check stays in code review under F1.AC7.

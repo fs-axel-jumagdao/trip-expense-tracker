@@ -1,0 +1,108 @@
+/* Design tokens. The light values are the default; the dark set follows the system preference. */
+:root {
+  --color-bg: #fbf7f0;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f5efe4;
+  --color-text: #1f2a2e;
+  --color-text-heading: #14302f;
+  --color-text-muted: #5a6468;
+  --color-border: #e6dccb;
+  --color-input-border: #8b8f86;
+  --color-primary: #0f766e;
+  --color-primary-hover: #0b5f58;
+  --color-on-primary: #ffffff;
+  --color-link: #0f766e;
+  --color-danger: #c2410c;
+  --color-danger-hover: #9a3412;
+  --color-on-danger: #ffffff;
+  --color-danger-bg: #fff1e8;
+  --color-focus: #0f766e;
+  --color-backdrop: rgba(20, 28, 30, 0.45);
+  --gradient-auth: linear-gradient(160deg, #d5f2ee 0%, #fbf7f0 55%, #fbe3cf 100%);
+
+  --shadow-card: 0 1px 2px rgba(31, 42, 46, 0.06), 0 6px 18px rgba(31, 42, 46, 0.08);
+  --shadow-dialog: 0 12px 36px rgba(20, 28, 30, 0.25);
+  --radius-card: 12px;
+  --radius-control: 8px;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #111b1d;
+    --color-surface: #1a2729;
+    --color-surface-muted: #213133;
+    --color-text: #e4eeec;
+    --color-text-heading: #f2f8f7;
+    --color-text-muted: #a9bab7;
+    --color-border: #2c3e41;
+    --color-input-border: #7d8f8c;
+    --color-primary: #2a9d8f;
+    --color-primary-hover: #35b0a1;
+    --color-on-primary: #04211f;
+    --color-link: #5eead4;
+    --color-danger: #fb923c;
+    --color-danger-hover: #fdba74;
+    --color-on-danger: #3b1305;
+    --color-danger-bg: #3a1f14;
+    --color-focus: #5eead4;
+    --color-backdrop: rgba(0, 0, 0, 0.6);
+    --gradient-auth: linear-gradient(160deg, #123a38 0%, #111b1d 55%, #3a2216 100%);
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.35);
+    --shadow-dialog: 0 12px 36px rgba(0, 0, 0, 0.5);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+h1,
+h2 {
+  margin: 0 0 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-text-heading);
+}
+
+h1 {
+  font-size: 1.75rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
